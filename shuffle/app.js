@@ -1,5 +1,42 @@
 const $=s=>document.querySelector(s);
 let catalog=[];
+const repo='suny625625-sys/stage-room';
+const week=7*86400000;
+async function githubVideos(team,existing){
+ const path=team+'/media';
+ const response=await fetch('https://api.github.com/repos/'+repo+'/contents/'+path,{headers:{Accept:'application/vnd.github+json'}});
+ if(!response.ok)throw Error('GitHub 목록을 불러오지 못했습니다.');
+ const entries=await response.json();
+ if(!Array.isArray(entries))return [];
+ const known=new Set(existing.map(f=>decodeURIComponent(f.url.split('/').pop())));
+ const result=[];
+ for(const entry of entries){
+  if(entry.type!=='file'||!(/\.(mp4|webm|mov|m4v)$/i.test(entry.name))||known.has(entry.name))continue;
+  const key='stage-room:commit:'+entry.sha+':'+path+'/'+entry.name;
+  let published=null;
+  try{published=localStorage.getItem(key);}catch{}
+  if(!published){
+   const commits=await fetch('https://api.github.com/repos/'+repo+'/commits?path='+encodeURIComponent(path+'/'+entry.name)+'&per_page=1');
+   if(!commits.ok)throw Error('영상 등록 날짜를 확인하지 못했습니다.');
+   const rows=await commits.json();
+   published=rows[0]?.commit?.committer?.date;
+   if(published)try{localStorage.setItem(key,published);}catch{}
+  }
+  const time=Date.parse(published);
+  if(!Number.isFinite(time))continue;
+  result.push({title:entry.name,url:'./media/'+encodeURIComponent(entry.name),published,expires:new Date(time+week).toISOString(),size:entry.size});
+ }
+ return result;
+}
+function uploadHelp(team){
+ const section=document.createElement('div');section.className='notice';
+ const text=document.createElement('div');
+ const label=document.createElement('b');label.textContent='초대 팀원 영상 등록';
+ const help=document.createElement('p');help.textContent='GitHub 저장소 쓰기 권한이 있는 팀원만 직접 등록할 수 있습니다. 등록한 영상은 공개됩니다. GitHub 웹 업로드는 파일당 25MiB까지 지원합니다.';
+ const link=document.createElement('a');link.className='cardlink';link.href='https://github.com/'+repo+'/upload/main/'+team+'/media';link.target='_blank';link.rel='noopener noreferrer';link.textContent='GitHub에서 영상 올리기 ↗';
+ text.append(label,help,link);section.append(text);document.querySelector('main').append(section);
+ const status=document.createElement('p');status.id='sync-status';status.setAttribute('role','status');text.append(status);
+}
 const player=$('#player'),video=$('#video');
 function render(){
  const query=$('#search').value.trim().toLocaleLowerCase();
@@ -38,6 +75,9 @@ async function init(){
   const data=await res.json();$('#title').textContent=data.name;document.title=data.name;
   document.documentElement.dataset.team=data.team;
   catalog=data.videos;render();
+  uploadHelp(data.team);
+  try{catalog=[...catalog,...await githubVideos(data.team,catalog)];render();}
+  catch(e){const status=$('#sync-status');status.textContent=e.message+' 기존 목록은 계속 이용할 수 있습니다.';}
  }catch(e){$('#list').textContent=e.message;}
 }
 init();
