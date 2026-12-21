@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s);
-let catalog=[];
+let catalog=[],baseCatalog=[],team='',lastSync=0,syncing=false;
 const repo='suny625625-sys/stage-room';
 const week=7*86400000;
 async function githubVideos(team,existing){
@@ -28,14 +28,21 @@ async function githubVideos(team,existing){
  }
  return result;
 }
-function uploadHelp(team){
- const section=document.createElement('div');section.className='notice';
- const text=document.createElement('div');
- const label=document.createElement('b');label.textContent='초대 팀원 영상 등록';
- const help=document.createElement('p');help.textContent='GitHub 저장소 쓰기 권한이 있는 팀원만 직접 등록할 수 있습니다. 등록한 영상은 공개됩니다. GitHub 웹 업로드는 파일당 25MiB까지 지원합니다.';
- const link=document.createElement('a');link.className='cardlink';link.href='https://github.com/'+repo+'/upload/main/'+team+'/media';link.target='_blank';link.rel='noopener noreferrer';link.textContent='GitHub에서 영상 올리기 ↗';
- text.append(label,help,link);section.append(text);document.querySelector('main').append(section);
- const status=document.createElement('p');status.id='sync-status';status.setAttribute('role','status');text.append(status);
+function setupTeam(){
+ const link=$('#upload-link');
+ link.href='https://github.com/'+repo+'/upload/main/'+team+'/media';
+ link.hidden=false;
+}
+async function refreshVideos(manual=false){
+ if(!team||syncing||(!manual&&Date.now()-lastSync<60000))return;
+ syncing=true;const status=$('#sync-status'),button=$('#refresh');
+ button.disabled=true;status.textContent='영상 목록 확인 중…';
+ try{
+  catalog=[...baseCatalog,...await githubVideos(team,baseCatalog)];
+  lastSync=Date.now();render();
+  status.textContent=manual?'영상 목록을 새로 확인했습니다.':'';
+ }catch(e){status.textContent=e.message+' 기존 목록은 계속 이용할 수 있습니다.';}
+ finally{syncing=false;button.disabled=false;}
 }
 const player=$('#player'),video=$('#video');
 function render(){
@@ -69,15 +76,16 @@ $('#speed').onchange=e=>video.playbackRate=Number(e.target.value);
 $('#loop').onchange=e=>video.loop=e.target.checked;
 video.onerror=()=>{$('#error').textContent='이 영상은 현재 브라우저에서 재생할 수 없습니다. 내려받아 확인하세요.';};
 $('#search').oninput=render;$('#sort').onchange=render;
+$('#refresh').onclick=()=>refreshVideos(true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshVideos();});
+window.addEventListener('focus',()=>refreshVideos());
 async function init(){
  try{
   const res=await fetch('./videos.json');if(!res.ok)throw Error('영상 목록을 불러오지 못했습니다.');
   const data=await res.json();$('#title').textContent=data.name;document.title=data.name;
   document.documentElement.dataset.team=data.team;
-  catalog=data.videos;render();
-  uploadHelp(data.team);
-  try{catalog=[...catalog,...await githubVideos(data.team,catalog)];render();}
-  catch(e){const status=$('#sync-status');status.textContent=e.message+' 기존 목록은 계속 이용할 수 있습니다.';}
+  team=data.team;baseCatalog=data.videos;catalog=[...baseCatalog];render();
+  setupTeam();await refreshVideos();
  }catch(e){$('#list').textContent=e.message;}
 }
 init();
