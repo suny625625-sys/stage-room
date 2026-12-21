@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>공연팀 영상 자료실</title>
+ <link rel="stylesheet" href="./style.css">
+ <script defer src="./app.js"></script>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#c4fa50"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="icon" href="./icons/favicon.ico"><script defer src="./pwa-register.js"></script></head>
+<body>
+ <header class="top"><strong>Stage Room</strong><span>공연팀 자료실</span></header>
+ <main class="content">
+  <section class="hero"><div class="hero-copy"><div class="eyebrow"><i></i> TEAM LIBRARY</div><h1 id="title">공연 자료실</h1><p>공연 영상을 보고 함께 연습하세요.</p></div><div class="hero-art" aria-hidden="true"></div></section>
+  <div class="sectionhead"><div><div class="kicker">VIDEO LIBRARY</div><h2>공유 영상 <span class="count" id="count">0</span></h2></div></div>
+  <div class="toolbar"><label class="search"><input id="search" placeholder="영상 이름 검색" aria-label="영상 이름 검색"></label><select id="sort" aria-label="정렬"><option value="new">최신순</option><option value="name">이름순</option></select></div>
+  <div id="list" aria-live="polite"></div>
+  <div class="notice"><div><b>자료실 안내</b><p>영상은 온라인 연결이 필요합니다. 필요한 영상은 미리 내려받아 주세요.</p></div></div>
+ </main>
+ <dialog id="player"><button id="close" aria-label="닫기">닫기</button><h2 id="video-title"></h2><video id="video" controls playsinline preload="metadata"></video><div class="practice"><label>재생 속도 <select id="speed"><option value="0.5">0.5배</option><option value="0.75">0.75배</option><option value="1" selected>1배</option><option value="1.25">1.25배</option></select></label><label><input id="loop" type="checkbox"> 반복 재생</label></div><a id="download" class="primary" download>내려받기</a><p id="error" role="status"></p></dialog>
+</body>
+</html>
