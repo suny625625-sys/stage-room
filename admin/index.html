@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Stage Room 관리자 도구</title>
+ <link rel="stylesheet" href="./style.css">
+ <script defer src="./app.js"></script>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#c4fa50"><link rel="apple-touch-icon" href="./icons/apple-touch-icon.png"><link rel="icon" href="./icons/favicon.ico"><script defer src="./pwa-register.js"></script></head>
+<body>
+ <header><strong>Stage Room</strong><span>관리자 도구</span></header>
+ <main>
+  <h1>공연팀 관리</h1>
+  <p class="intro">줌바와 셔플의 영상 및 GitHub 팀원 권한을 관리합니다.</p>
+  <aside><b>권한 안내</b><p>이 화면과 QR은 공개됩니다. 초대·파일 수정·삭제는 GitHub에서 로그인하고 해당 권한을 가진 계정만 실행할 수 있습니다.</p></aside>
+  <section><h2>팀원 권한</h2><p>저장소 관리자 권한으로 GitHub에서 팀원을 초대하거나 권한을 관리하세요.</p><a class="action" href="https://github.com/suny625625-sys/stage-room/settings/access" target="_blank" rel="noopener noreferrer">GitHub 팀원 초대 설정 ↗</a></section>
+  <div class="tools"><h2>영상 관리</h2><button id="refresh">목록 새로고침</button></div>
+  <p id="status" role="status"></p>
+  <div class="grid">
+   <section><h3>줌바 자료실</h3><div class="links"><a class="action" href="../zumba/">자료실 열기</a><a href="https://github.com/suny625625-sys/stage-room/upload/main/zumba/media" target="_blank" rel="noopener noreferrer">영상 등록 ↗</a></div><ul id="zumba-list"></ul></section>
+   <section><h3>셔플 자료실</h3><div class="links"><a class="action" href="../shuffle/">자료실 열기</a><a href="https://github.com/suny625625-sys/stage-room/upload/main/shuffle/media" target="_blank" rel="noopener noreferrer">영상 등록 ↗</a></div><ul id="shuffle-list"></ul></section>
+  </div>
+  <p class="foot">영상은 공개 저장소에 등록됩니다. 파일 삭제는 GitHub에서 확인 후 실행하세요. 목록의 7일 만료 표시는 파일의 영구 삭제를 보장하지 않습니다.</p>
+ </main>
+</body>
+</html>
